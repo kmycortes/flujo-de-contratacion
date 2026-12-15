@@ -1,0 +1,76 @@
+﻿id,Asunto,Tipo,Estado,Asignado a,Prioridad,Padre
+320,"[EPIC-01] ÉPICA 1: Gestión de Obra, Requerimientos y Presupuesto Base",Tarea,Nuevo,"",Alta,""
+321,[US-01] US-01: Selección y Contexto de Obra,Tarea,Nuevo,"",Normal,"Tarea #320: [EPIC-01] ÉPICA 1: Gestión de Obra, Requerimientos y Presupuesto Base"
+322,[TASK-01.1] Diseñar interfaz de selección de proyecto y banner contextual superior,Tarea,Nuevo,"",Inmediata,Tarea #321: [US-01] US-01: Selección y Contexto de Obra
+323,[TASK-01.2] Definir tipos de datos para ObraSeleccionada y metadatos en types.ts,Tarea,Nuevo,"",Inmediata,Tarea #321: [US-01] US-01: Selección y Contexto de Obra
+324,[TASK-01.3] Pruebas de persistencia de selección de obra en estado global,Tarea,Nuevo,"",Baja,Tarea #321: [US-01] US-01: Selección y Contexto de Obra
+325,[US-02] US-02: Carga y Procesamiento del Presupuesto Maestro en Excel,Tarea,Nuevo,"",Normal,"Tarea #320: [EPIC-01] ÉPICA 1: Gestión de Obra, Requerimientos y Presupuesto Base"
+326,[TASK-02.1] Implementar lector de hojas Excel en cliente con SheetJS en excelParser.ts,Tarea,Nuevo,"",Alta,Tarea #325: [US-02] US-02: Carga y Procesamiento del Presupuesto Maestro en Excel
+327,[TASK-02.2] Diseñar vista de carga con validaciones de formato en CargarPresupuestoView.tsx,Tarea,Nuevo,"",Inmediata,Tarea #325: [US-02] US-02: Carga y Procesamiento del Presupuesto Maestro en Excel
+328,[TASK-02.3] Pruebas con archivos de presupuesto reales de gran tamaño (>5.000 filas),Tarea,Nuevo,"",Inmediata,Tarea #325: [US-02] US-02: Carga y Procesamiento del Presupuesto Maestro en Excel
+329,[US-03] US-03: Creación de Requerimiento con Objeto y Alcance Obligatorios,Tarea,Nuevo,"",Normal,"Tarea #320: [EPIC-01] ÉPICA 1: Gestión de Obra, Requerimientos y Presupuesto Base"
+330,[TASK-03.1] Agregar campos objetoContrato y alcance en CrearRequerimientoModal.tsx,Tarea,Nuevo,"",Alta,Tarea #329: [US-03] US-03: Creación de Requerimiento con Objeto y Alcance Obligatorios
+331,[TASK-03.2] Implementar validación reactiva que condicione el botón Crear e Iniciar Proyección,Tarea,Nuevo,"",Alta,Tarea #329: [US-03] US-03: Creación de Requerimiento con Objeto y Alcance Obligatorios
+332,[TASK-03.3] Persistir nuevos campos en RequerimientoRecord dentro de types.ts,Tarea,Nuevo,"",Inmediata,Tarea #329: [US-03] US-03: Creación de Requerimiento con Objeto y Alcance Obligatorios
+333,[US-04] US-04: Selección Granular de Paquetes Contractuales y Proyección Económica,Tarea,Nuevo,"",Normal,"Tarea #320: [EPIC-01] ÉPICA 1: Gestión de Obra, Requerimientos y Presupuesto Base"
+334,[TASK-04.1] Desarrollar matriz editable de insumos en RequerimientoView.tsx,Tarea,Nuevo,"",Alta,Tarea #333: [US-04] US-04: Selección Granular de Paquetes Contractuales y Proyección Económica
+335,[TASK-04.2] Programar funciones de subtotalización y cálculo de desviaciones presupuestales,Tarea,Nuevo,"",Alta,Tarea #333: [US-04] US-04: Selección Granular de Paquetes Contractuales y Proyección Económica
+336,[TASK-04.3] Interfaz para adjuntar memorias de cálculo en insumos con desviaciones,Tarea,Nuevo,"",Inmediata,Tarea #333: [US-04] US-04: Selección Granular de Paquetes Contractuales y Proyección Económica
+337,[EPIC-02] ÉPICA 2: Estructura de Desglose de Trabajo (EDT) y Ficha Técnica,Tarea,Nuevo,"",Inmediata,""
+338,[US-05] US-05: Homologación con Catálogo Corporativo EDT,Tarea,Nuevo,"",Normal,Tarea #337: [EPIC-02] ÉPICA 2: Estructura de Desglose de Trabajo (EDT) y Ficha Técnica
+339,[TASK-05.1] Integrar catálogo maestro EDT en memoria en edtCatalog.ts,Tarea,Nuevo,"",Inmediata,Tarea #338: [US-05] US-05: Homologación con Catálogo Corporativo EDT
+340,[TASK-05.2] Construir selector modal con filtro reactivo por texto y capítulo en EdtView.tsx,Tarea,Nuevo,"",Inmediata,Tarea #338: [US-05] US-05: Homologación con Catálogo Corporativo EDT
+341,[US-06] US-06: Diligenciamiento de Ficha Técnica Contractual y Gestión de Planos,Tarea,Nuevo,"",Normal,Tarea #337: [EPIC-02] ÉPICA 2: Estructura de Desglose de Trabajo (EDT) y Ficha Técnica
+342,[TASK-06.1] Implementar acordeones de detalle técnico por ítem homologado en EdtView.tsx,Tarea,Nuevo,"",Inmediata,Tarea #341: [US-06] US-06: Diligenciamiento de Ficha Técnica Contractual y Gestión de Planos
+343,"[TASK-06.2] Componente de gestión de planos técnicos (alta, metadatos, borrado)",Tarea,Nuevo,"",Inmediata,Tarea #341: [US-06] US-06: Diligenciamiento de Ficha Técnica Contractual y Gestión de Planos
+344,[US-07] US-07: Flujo de Aprobación Formal del Requerimiento,Tarea,Nuevo,"",Normal,Tarea #337: [EPIC-02] ÉPICA 2: Estructura de Desglose de Trabajo (EDT) y Ficha Técnica
+345,[TASK-07.1] Manejo de máquina de estados flowStatus en App.tsx,Tarea,Nuevo,"",Alta,Tarea #344: [US-07] US-07: Flujo de Aprobación Formal del Requerimiento
+346,[TASK-07.2] Bloqueo condicional de controles según el estado del requerimiento,Tarea,Nuevo,"",Inmediata,Tarea #344: [US-07] US-07: Flujo de Aprobación Formal del Requerimiento
+347,[EPIC-03] ÉPICA 3: Generación y Distribución de Plantillas de Licitación,Tarea,Nuevo,"",Alta,""
+348,[US-08] US-08: Generación y Descarga de Plantilla Oficial Excel con Branding AED,Tarea,Nuevo,"",Normal,Tarea #347: [EPIC-03] ÉPICA 3: Generación y Distribución de Plantillas de Licitación
+349,[TASK-08.1] Desarrollar generador OpenXML nativo con branding corporativo en excelGenerator.ts,Tarea,Nuevo,"",Alta,Tarea #348: [US-08] US-08: Generación y Descarga de Plantilla Oficial Excel con Branding AED
+350,[TASK-08.2] Extraer datos consolidados de ítems licitados en licitacionExport.ts,Tarea,Nuevo,"",Alta,Tarea #348: [US-08] US-08: Generación y Descarga de Plantilla Oficial Excel con Branding AED
+351,"[TASK-08.3] Pruebas de compatibilidad con Excel 2016+, Office 365 y LibreOffice",Tarea,Nuevo,"",Inmediata,Tarea #348: [US-08] US-08: Generación y Descarga de Plantilla Oficial Excel con Branding AED
+352,[EPIC-04] ÉPICA 4: Cuadro Comparativo de Ofertas y Expediente de Proponentes,Tarea,Nuevo,"",Inmediata,""
+353,[US-09] US-09: Matriz Comparativa Multicriterio Dinámica,Tarea,Nuevo,"",Normal,Tarea #352: [EPIC-04] ÉPICA 4: Cuadro Comparativo de Ofertas y Expediente de Proponentes
+354,[TASK-09.1] Construir tabla reactiva de comparación con cabeceras fijas en CuadroComparativoView.tsx,Tarea,Nuevo,"",Alta,Tarea #353: [US-09] US-09: Matriz Comparativa Multicriterio Dinámica
+355,"[TASK-09.2] Implementar hook useMemo de cálculo de subtotales, totales directos, AIU y valor total",Tarea,Nuevo,"",Alta,Tarea #353: [US-09] US-09: Matriz Comparativa Multicriterio Dinámica
+356,[US-10] US-10: Importación Automatizada de Cotizaciones Excel de Contratistas,Tarea,Nuevo,"",Normal,Tarea #352: [EPIC-04] ÉPICA 4: Cuadro Comparativo de Ofertas y Expediente de Proponentes
+357,[TASK-10.1] Programar parser de plantillas cotizadas en cotizacionParser.ts,Tarea,Nuevo,"",Alta,Tarea #356: [US-10] US-10: Importación Automatizada de Cotizaciones Excel de Contratistas
+358,[TASK-10.2] Integrar botón de importación por proponente y global en cabecera,Tarea,Nuevo,"",Inmediata,Tarea #356: [US-10] US-10: Importación Automatizada de Cotizaciones Excel de Contratistas
+359,[US-11] US-11: Expediente Documental Aislado y Registro de Propuestas Obligatorias,Tarea,Nuevo,"",Normal,Tarea #352: [EPIC-04] ÉPICA 4: Cuadro Comparativo de Ofertas y Expediente de Proponentes
+360,[TASK-11.1] Desarrollar componente modal ProponenteModal.tsx,Tarea,Nuevo,"",Alta,Tarea #359: [US-11] US-11: Expediente Documental Aislado y Registro de Propuestas Obligatorias
+361,[TASK-11.2] Implementar módulo de expediente documental desplegable y aislado en CuadroComparativoView.tsx,Tarea,Nuevo,"",Alta,Tarea #359: [US-11] US-11: Expediente Documental Aislado y Registro de Propuestas Obligatorias
+362,[TASK-11.3] Gestión de caché en memoria de archivos binarios para empaquetado final,Tarea,Nuevo,"",Inmediata,Tarea #359: [US-11] US-11: Expediente Documental Aislado y Registro de Propuestas Obligatorias
+363,[US-12] US-12: Diligenciamiento de Formas de Pago y Condiciones Especiales,Tarea,Nuevo,"",Normal,Tarea #352: [EPIC-04] ÉPICA 4: Cuadro Comparativo de Ofertas y Expediente de Proponentes
+364,[TASK-12.1] Agregar filas de FORMA DE PAGO y CONDICIONES ESPECIALES en el cuadro comparativo,Tarea,Nuevo,"",Alta,Tarea #363: [US-12] US-12: Diligenciamiento de Formas de Pago y Condiciones Especiales
+365,[TASK-12.2] Añadir campos de texto en ProponenteModal.tsx,Tarea,Nuevo,"",Inmediata,Tarea #363: [US-12] US-12: Diligenciamiento de Formas de Pago y Condiciones Especiales
+366,[TASK-12.3] Actualizar modelo de datos ProponenteData con formaPago y condicionesEspeciales,Tarea,Nuevo,"",Inmediata,Tarea #363: [US-12] US-12: Diligenciamiento de Formas de Pago y Condiciones Especiales
+367,[EPIC-05] ÉPICA 5: Adjudicación de Contrato y Flujo de Firmas Consecutivas,Tarea,Nuevo,"",Inmediata,""
+368,[US-13] US-13: Regla de Validación de Mínimo 3 Ofertas para Adjudicación,Tarea,Nuevo,"",Normal,Tarea #367: [EPIC-05] ÉPICA 5: Adjudicación de Contrato y Flujo de Firmas Consecutivas
+369,[TASK-13.1] Implementar lógica reactiva canAdjudicar en CuadroComparativoView.tsx,Tarea,Nuevo,"",Alta,Tarea #368: [US-13] US-13: Regla de Validación de Mínimo 3 Ofertas para Adjudicación
+370,[TASK-13.2] Diseñar indicadores visuales de estado habilitado/bloqueado en cabecera y pie,Tarea,Nuevo,"",Inmediata,Tarea #368: [US-13] US-13: Regla de Validación de Mínimo 3 Ofertas para Adjudicación
+371,[US-14] US-14: Selección y Resaltado del Proponente Ganador,Tarea,Nuevo,"",Normal,Tarea #367: [EPIC-05] ÉPICA 5: Adjudicación de Contrato y Flujo de Firmas Consecutivas
+372,[TASK-14.1] Crear manejador handleSelectAdjudicar que configure adjudicacionState,Tarea,Nuevo,"",Alta,Tarea #371: [US-14] US-14: Selección y Resaltado del Proponente Ganador
+373,[TASK-14.2] Aplicar clases condicionales Tailwind de resaltado en celdas de columna ganadora,Tarea,Nuevo,"",Inmediata,Tarea #371: [US-14] US-14: Selección y Resaltado del Proponente Ganador
+374,[US-15] US-15: Previsualización y Generación del Acta Oficial de Adjudicación (PDF),Tarea,Nuevo,"",Normal,Tarea #367: [EPIC-05] ÉPICA 5: Adjudicación de Contrato y Flujo de Firmas Consecutivas
+375,[TASK-15.1] Diseñar plantilla HTML/CSS print-ready corporativa en adjudicacionExport.ts,Tarea,Nuevo,"",Alta,Tarea #374: [US-15] US-15: Previsualización y Generación del Acta Oficial de Adjudicación (PDF)
+376,[TASK-15.2] Implementar helper printHtmlContent para diálogo de impresión/PDF,Tarea,Nuevo,"",Inmediata,Tarea #374: [US-15] US-15: Previsualización y Generación del Acta Oficial de Adjudicación (PDF)
+377,[US-16] US-16: Flujo Secuencial Bloqueante de 4 Firmas Digitales,Tarea,Nuevo,"",Normal,Tarea #367: [EPIC-05] ÉPICA 5: Adjudicación de Contrato y Flujo de Firmas Consecutivas
+378,[TASK-16.1] Construir modal AdjudicacionModal.tsx con lógica secuencial de desbloqueo,Tarea,Nuevo,"",Alta,Tarea #377: [US-16] US-16: Flujo Secuencial Bloqueante de 4 Firmas Digitales
+379,[TASK-16.2] Implementar selector interactivo de Director de Obras y generación de tokens,Tarea,Nuevo,"",Alta,Tarea #377: [US-16] US-16: Flujo Secuencial Bloqueante de 4 Firmas Digitales
+380,[TASK-16.3] Pruebas de guardado y persistencia del estado de firmas en RequerimientoRecord,Tarea,Nuevo,"",Inmediata,Tarea #377: [US-16] US-16: Flujo Secuencial Bloqueante de 4 Firmas Digitales
+381,[EPIC-06] ÉPICA 6: Notificación Contractual y Expediente Digital (.ZIP),Tarea,Nuevo,"",Alta,""
+382,[US-17] US-17: Notificación Automática a Jacqueline Angelone,Tarea,Nuevo,"",Normal,Tarea #381: [EPIC-06] ÉPICA 6: Notificación Contractual y Expediente Digital (.ZIP)
+383,[TASK-17.1] Programar trigger de activación en AdjudicacionModal.tsx al firmar el 4to directivo,Tarea,Nuevo,"",Alta,Tarea #382: [US-17] US-17: Notificación Automática a Jacqueline Angelone
+384,[TASK-17.2] Diseñar interfaz de notificación destacada con badge de entrega oficial,Tarea,Nuevo,"",Inmediata,Tarea #382: [US-17] US-17: Notificación Automática a Jacqueline Angelone
+385,[US-18] US-18: Compilación y Descarga del Paquete Contractual Comprimido (.ZIP),Tarea,Nuevo,"",Normal,Tarea #381: [EPIC-06] ÉPICA 6: Notificación Contractual y Expediente Digital (.ZIP)
+386,"[TASK-18.1] Implementar generador ZIP puro en TypeScript (DataView, CRC32, EOCD) en zipWriter.ts",Tarea,Nuevo,"",Alta,Tarea #385: [US-18] US-18: Compilación y Descarga del Paquete Contractual Comprimido (.ZIP)
+387,[TASK-18.2] Programar generadores de documentos técnicos auxiliares en adjudicacionExport.ts,Tarea,Nuevo,"",Alta,Tarea #385: [US-18] US-18: Compilación y Descarga del Paquete Contractual Comprimido (.ZIP)
+388,[TASK-18.3] Implementar función integradora downloadExpedienteZip,Tarea,Nuevo,"",Alta,Tarea #385: [US-18] US-18: Compilación y Descarga del Paquete Contractual Comprimido (.ZIP)
+389,[TASK-18.4] Pruebas de integridad y extracción con zipfile de Python y Windows Explorer,Tarea,Nuevo,"",Inmediata,Tarea #385: [US-18] US-18: Compilación y Descarga del Paquete Contractual Comprimido (.ZIP)
+390,"[EPIC-07] ÉPICA 7: Arquitectura Standalone, Portabilidad y Empaquetado Offline",Tarea,Nuevo,"",Alta,""
+391,[US-19] US-19: Empaquetado Monolítico Single-File Autónomo,Tarea,Nuevo,"",Normal,"Tarea #390: [EPIC-07] ÉPICA 7: Arquitectura Standalone, Portabilidad y Empaquetado Offline"
+392,[TASK-19.1] Configurar vite.standalone.config.ts con inlining de scripts y estilos,Tarea,Nuevo,"",Alta,Tarea #391: [US-19] US-19: Empaquetado Monolítico Single-File Autónomo
+393,[TASK-19.2] Optimizar script package_app.py para inyección de binarios en Base64,Tarea,Nuevo,"",Alta,Tarea #391: [US-19] US-19: Empaquetado Monolítico Single-File Autónomo
+394,"[TASK-19.3] Pruebas de compatibilidad en Chrome, Edge y Firefox en modo avión",Tarea,Nuevo,"",Inmediata,Tarea #391: [US-19] US-19: Empaquetado Monolítico Single-File Autónomo
