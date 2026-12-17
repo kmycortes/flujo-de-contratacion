@@ -36,8 +36,11 @@ import {
   Paperclip,
   Check,
   Copy,
-  Info
+  Info,
+  Globe,
+  ExternalLink
 } from 'lucide-react';
+import { FormularioWebModal } from './FormularioWebModal';
 
 interface Props {
   isOpen: boolean;
@@ -45,6 +48,7 @@ interface Props {
   req: RequerimientoRecord | null;
   obra: ObraSeleccionada | null;
   budget: Budget | null;
+  onUpdateRequerimiento?: (updated: RequerimientoRecord) => void;
 }
 
 export const ExportablesModal: React.FC<Props> = ({
@@ -52,9 +56,11 @@ export const ExportablesModal: React.FC<Props> = ({
   onClose,
   req,
   obra,
-  budget
+  budget,
+  onUpdateRequerimiento
 }) => {
-  const [activeTab, setActiveTab] = useState<'pdf' | 'excel'>('pdf');
+  const [activeTab, setActiveTab] = useState<'pdf' | 'excel' | 'web'>('pdf');
+  const [isWebFormModalOpen, setIsWebFormModalOpen] = useState(false);
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [excelSuccess, setExcelSuccess] = useState(false);
   const [copiedNotification, setCopiedNotification] = useState(false);
@@ -181,6 +187,16 @@ export const ExportablesModal: React.FC<Props> = ({
               <span>{excelSuccess ? '¡Descargado!' : 'Descargar Excel (.xlsx)'}</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setIsWebFormModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-indigo-600 hover:bg-indigo-500 text-white transition-all cursor-pointer active:scale-95 shadow-md shadow-indigo-900/30"
+              title="Generar o compartir enlace del Formulario Web en línea para contratistas (aislado, sin acceso a información interna)"
+            >
+              <Globe className="w-4 h-4 text-amber-300" />
+              <span>Formulario Web</span>
+            </button>
+
             {trEspecialidadFile && (
               <button
                 type="button"
@@ -260,7 +276,19 @@ export const ExportablesModal: React.FC<Props> = ({
               }`}
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-              2. Plantilla Licitación (Excel)
+              2. Plantilla Excel (.xlsx)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('web')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === 'web'
+                  ? 'bg-white text-indigo-800 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5 text-indigo-600" />
+              3. Formulario Web (En Línea)
             </button>
           </div>
         </div>
@@ -881,6 +909,69 @@ export const ExportablesModal: React.FC<Props> = ({
             </div>
           )}
 
+          {/* ========================================================================= */}
+          {/* TAB 3: FORMULARIO WEB EN LÍNEA (TIPO FORMS - AISLADO PARA CONTRATISTAS) */}
+          {/* ========================================================================= */}
+          {activeTab === 'web' && (
+            <div className="space-y-5 max-w-4xl mx-auto">
+              <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Globe className="w-5 h-5 text-indigo-700" />
+                    <h4 className="font-black text-sm text-indigo-950">
+                      Opción 2: Formulario Web en Línea para Contratistas (Tipo Forms)
+                    </h4>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase">
+                      Carga Automática al Comparativo
+                    </span>
+                  </div>
+                  <p className="text-xs text-indigo-900 leading-relaxed max-w-2xl">
+                    En lugar de enviar el archivo Excel (o como alternativa adicional), comparte un enlace seguro de formulario en línea donde el contratista diligencia sus datos, precios unitarios, AIU/IVA, condiciones comerciales y opcionalmente adjunta su propuesta en PDF. Al enviarlo, la oferta ingresa <strong>automáticamente</strong> como columna en el <strong>Cuadro Comparativo</strong>.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsWebFormModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-black text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-700/25 transition-all cursor-pointer shrink-0 active:scale-95"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Gestionar y Copiar Enlace Web
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+                  <div className="font-black text-slate-900 flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    100% Aislado y Seguro
+                  </div>
+                  <p className="text-slate-600 leading-relaxed">
+                    El contratista únicamente ve los ítems, unidades y cantidades de esta invitación. No tiene acceso a presupuestos, precios internos, otras ofertas ni al aplicativo AED.
+                  </p>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+                  <div className="font-black text-slate-900 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                    Exactamente los Mismos Campos
+                  </div>
+                  <p className="text-slate-600 leading-relaxed">
+                    Captura los 11 datos del contratista, precios unitarios ({isSumInst ? 'Suministro + Instalación' : 'Unitario'}), AIU/IVA, las 9 condiciones comerciales y PDF opcional.
+                  </p>
+                </div>
+                <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5">
+                  <div className="font-black text-slate-900 flex items-center gap-1.5">
+                    <FileSpreadsheet className="w-4 h-4 text-amber-600" />
+                    Convive con Excel (.xlsx)
+                  </div>
+                  <p className="text-slate-600 leading-relaxed">
+                    Puedes combinar libremente proponentes que envíen por Formulario Web y proponentes que prefieran diligenciar la Plantilla Excel dentro del mismo Cuadro Comparativo.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
         </div>
 
         {/* Modal Footer (Hidden on Print) */}
@@ -899,16 +990,43 @@ export const ExportablesModal: React.FC<Props> = ({
             </button>
             <button
               type="button"
-              onClick={activeTab === 'pdf' ? handlePrintPdf : handleDownloadExcel}
+              onClick={
+                activeTab === 'pdf'
+                  ? handlePrintPdf
+                  : activeTab === 'excel'
+                  ? handleDownloadExcel
+                  : () => setIsWebFormModalOpen(true)
+              }
               className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#1a3560] hover:bg-[#0f2340] text-white rounded-xl text-xs font-black transition-all shadow-md cursor-pointer active:scale-95"
             >
-              {activeTab === 'pdf' ? <Printer className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-              {activeTab === 'pdf' ? 'Imprimir / Descargar PDF' : 'Descargar Archivo Excel (.xlsx)'}
+              {activeTab === 'pdf' ? (
+                <Printer className="w-3.5 h-3.5" />
+              ) : activeTab === 'excel' ? (
+                <Download className="w-3.5 h-3.5" />
+              ) : (
+                <Globe className="w-3.5 h-3.5" />
+              )}
+              {activeTab === 'pdf'
+                ? 'Imprimir / Descargar PDF'
+                : activeTab === 'excel'
+                ? 'Descargar Archivo Excel (.xlsx)'
+                : 'Abrir Gestión de Formulario Web'}
             </button>
           </div>
         </div>
 
       </div>
+
+      {/* Modal de Gestión de Formulario Web en Línea */}
+      <FormularioWebModal
+        isOpen={isWebFormModalOpen}
+        onClose={() => setIsWebFormModalOpen(false)}
+        req={req}
+        obra={obra}
+        budget={budget}
+        onUpdateRequerimiento={onUpdateRequerimiento}
+        receivedWebCount={(req.cuadroComparativo?.proponentes || []).filter(p => p.origenOferta === 'formulario_web').length}
+      />
     </div>
   );
 };
