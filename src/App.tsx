@@ -1111,13 +1111,14 @@ export default function App() {
         edtDetalle={activeAnexoRow?.edtDetalle || null}
       />
 
-      {/* Exportables Licitación Modal (PDF Terms & Excel Plantilla) */}
+      {/* Exportables Licitación Modal (PDF Terms, Excel Plantilla & Formulario Web) */}
       <ExportablesModal
         isOpen={isExportablesModalOpen}
         onClose={() => setIsExportablesModalOpen(false)}
         req={exportablesReq || activeRequerimiento}
         obra={obra}
         budget={exportablesBudget}
+        onUpdateRequerimiento={handleUpdateRequerimiento}
       />
     </div>
   );

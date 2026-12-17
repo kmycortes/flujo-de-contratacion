@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build:standalone": "vite build --config vite.standalone.config.ts",
-    "build": "vite build --config vite.standalone.config.ts",
+    "build:form": "vite build --config vite.form.config.ts",
+    "build": "vite build --config vite.standalone.config.ts && vite build --config vite.form.config.ts",
     "preview": "vite preview",
     "lint": "tsc --noEmit"
   },

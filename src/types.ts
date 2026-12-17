@@ -347,6 +347,108 @@ export interface RequerimientoRecord {
   aprobacionJunta?: AprobacionJuntaState;
   cuadroComparativo?: CuadroComparativoState;
   minutaContrato?: MinutaContractState;
+  formularioWeb?: FormularioWebLinkState;
+}
+
+export interface FormularioWebLinkState {
+  token: string;
+  activo: boolean;
+  fechaCreacion: string;
+  fechaLimite?: string;
+  urlPublica?: string;
+  ultimoSync?: string;
+  ofertasImportadasIds?: string[];
+}
+
+export interface WebFormConfig {
+  scriptUrl: string;
+  publicFormBaseUrl: string;
+  adminKey: string;
+}
+
+export interface WebFormPublicInsumo {
+  key: string;
+  nombre: string;
+  um: string;
+  solCant: number;
+}
+
+export interface WebFormPublicItem {
+  codigo: string;
+  nombre: string;
+  insumos: WebFormPublicInsumo[];
+}
+
+export interface WebFormPublicCapitulo {
+  codigo: string;
+  nombre: string;
+  items: WebFormPublicItem[];
+}
+
+/**
+ * STRICTLY SANITIZED public payload for contractors.
+ * Must NEVER contain budgets, internal prices, reference prices, saldos, or admin keys.
+ */
+export interface WebFormInvitationPayload {
+  version: 1;
+  token: string;
+  reqId: string;
+  consecutivoCodigo: string;
+  reqNombre: string;
+  obraNombre: string;
+  obraCodigo: string;
+  etapa: string;
+  frente: string;
+  tipoContratacion: TipoContratacionLicitacion;
+  objetoContrato?: string;
+  alcance?: string;
+  fechaLimite?: string;
+  createdAt: string;
+  apiUrl?: string;
+  capitulos: WebFormPublicCapitulo[];
+}
+
+export interface WebFormSubmissionPayload {
+  submissionId: string;
+  receiptCode: string;
+  token: string;
+  reqId: string;
+  consecutivoCodigo: string;
+  submittedAt: string;
+  tipoContrato: TipoContratacionLicitacion;
+  nombre: string;
+  nit: string;
+  representanteLegalNombre: string;
+  representanteLegalCedula: string;
+  emailNotificacion: string;
+  direccionRepresentanteLegal: string;
+  telefonoRepresentanteLegal: string;
+  contactoNombre: string;
+  telefonoContacto: string;
+  correoContacto?: string;
+  ciudad: string;
+  aPct: number;
+  iPct: number;
+  uPct: number;
+  ivaUtilPct: number;
+  ivaPlenoPct: number;
+  ivaSumPct: number;
+  cotizaciones: Record<string, number>;
+  cotizacionesInstalacion: Record<string, number>;
+  vigenciaOferta: string;
+  tiempoEntrega: string;
+  mantenimiento: string;
+  garantia: string;
+  descargueMaterial: string;
+  formaPago: string;
+  tieneCanjeEnCurso: string;
+  comprometeVincularCanje: string;
+  observacionesOferta: string;
+  propuestaPdf?: {
+    nombre: string;
+    size: number;
+    dataUrl: string;
+  } | null;
 }
 
 export interface ProponenteDocumento {
@@ -391,6 +493,10 @@ export interface ProponenteData {
   comprometeVincularCanje?: string;
   observacionesOferta?: string;
   condicionesEspeciales?: string;
+  origenOferta?: 'formulario_web' | 'excel' | 'manual';
+  webSubmissionId?: string;
+  webSubmittedAt?: string;
+  webReceiptCode?: string;
 }
 
 export interface FirmaItem {

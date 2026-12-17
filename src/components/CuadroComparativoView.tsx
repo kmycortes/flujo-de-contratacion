@@ -59,12 +59,27 @@ import {
   ChevronUp,
   Pin,
   PinOff,
-  PanelTop
+  PanelTop,
+  Globe,
+  RefreshCw
 } from 'lucide-react';
 import { parseCotizacionExcel } from '../utils/cotizacionParser';
 import { ProponenteModal } from './ProponenteModal';
 import { AdjudicacionModal } from './AdjudicacionModal';
 import { AprobacionJuntaModal } from './AprobacionJuntaModal';
+import { FormularioWebModal } from './FormularioWebModal';
+import { WebFormSubmissionPayload } from '../types';
+import {
+  getWebFormConfig,
+  isCloudInboxConfigured,
+  fetchSubmissionsFromCloud,
+  listLocalWebSubmissions,
+  mapWebSubmissionToProponenteData
+} from '../utils/webFormService';
+import {
+  WEB_FORM_BROADCAST_CHANNEL,
+  WEB_FORM_LOCAL_INBOX_KEY
+} from '../utils/webFormCodec';
 import { DEFAULT_FIRMAS } from '../utils/adjudicacionExport';
 import { detectarActividadNegociacion } from '../utils/semanasYTerminosUtils';
 import {
@@ -189,6 +204,8 @@ export const CuadroComparativoView: React.FC<Props> = ({
   });
   const [isAdjudicacionModalOpen, setIsAdjudicacionModalOpen] = useState(false);
   const [isJuntaModalOpen, setIsJuntaModalOpen] = useState(false);
+  const [isFormularioWebModalOpen, setIsFormularioWebModalOpen] = useState(false);
+  const [isSyncingWebQuotes, setIsSyncingWebQuotes] = useState(false);
   const { actividad: detectedActividadAJ, requiereAprobacionJunta } = detectarActividadNegociacion(activeRequerimiento);
 
   const [saveSuccessNotification, setSaveSuccessNotification] = useState(false);
@@ -765,6 +782,147 @@ export const CuadroComparativoView: React.FC<Props> = ({
       fechaActualizacion: new Date().toISOString()
     });
   };
+
+  // -------------------------------------------------------------
+  // AUTO-INGESTION OF ONLINE WEB FORM SUBMISSIONS INTO COMPARATIVO
+  // -------------------------------------------------------------
+  const proponentesRef = useRef<ProponenteData[]>(proponentes);
+  proponentesRef.current = proponentes;
+  const persistChangesRef = useRef(persistChanges);
+  persistChangesRef.current = persistChanges;
+  const processedWebSubIdsRef = useRef<Set<string>>(new Set());
+
+  // Keep processed set synced with already loaded proponents
+  useEffect(() => {
+    proponentes.forEach(p => {
+      if (p.webSubmissionId) processedWebSubIdsRef.current.add(p.webSubmissionId);
+    });
+  }, [proponentes]);
+
+  const ingestWebSubmissions = (submissions: WebFormSubmissionPayload[]): number => {
+    if (!activeRequerimiento || isLockedByStandBy || !submissions.length) return 0;
+
+    const existingProps = [...proponentesRef.current];
+    const existingIds = new Set<string>([
+      ...processedWebSubIdsRef.current,
+      ...existingProps.map(p => p.webSubmissionId).filter((x): x is string => Boolean(x))
+    ]);
+
+    const newSubs = submissions.filter(s => s && s.submissionId && !existingIds.has(s.submissionId));
+    if (newSubs.length === 0) return 0;
+
+    const addedNames: string[] = [];
+    let updated = [...existingProps];
+
+    newSubs.forEach(sub => {
+      const { proponente: mappedProp } = mapWebSubmissionToProponenteData(sub, capitulos);
+      processedWebSubIdsRef.current.add(sub.submissionId);
+
+      // Find first completely empty default slot (no name and no quotes)
+      const emptyIdx = updated.findIndex(
+        p =>
+          !p.nombre.trim() &&
+          Object.keys(p.cotizaciones || {}).length === 0 &&
+          Object.keys(p.cotizacionesInstalacion || {}).length === 0
+      );
+
+      if (emptyIdx !== -1) {
+        updated[emptyIdx] = {
+          ...mappedProp,
+          id: updated[emptyIdx].id
+        };
+      } else {
+        updated.push(mappedProp);
+      }
+      addedNames.push(mappedProp.nombre);
+    });
+
+    proponentesRef.current = updated;
+    setProponentes(updated);
+    persistChangesRef.current(updated);
+
+    setImportNotification({
+      type: 'success',
+      message:
+        addedNames.length === 1
+          ? `🌐 Nueva oferta recibida por Formulario Web: "${addedNames[0]}" — cargada automáticamente al Cuadro Comparativo.`
+          : `🌐 Se cargaron automáticamente ${addedNames.length} nuevas ofertas recibidas por Formulario Web (${addedNames.join(', ')}).`
+    });
+    setTimeout(() => setImportNotification(null), 8000);
+    return addedNames.length;
+  };
+
+  const syncWebSubmissionsNow = async (silent: boolean = false): Promise<number> => {
+    if (!activeRequerimiento) return 0;
+    if (!silent) setIsSyncingWebQuotes(true);
+    try {
+      const token = activeRequerimiento.formularioWeb?.token;
+      const localSubs = listLocalWebSubmissions(activeRequerimiento.id, token);
+      let cloudSubs: WebFormSubmissionPayload[] = [];
+      const cfg = getWebFormConfig();
+      if (isCloudInboxConfigured(cfg)) {
+        cloudSubs = await fetchSubmissionsFromCloud(cfg, activeRequerimiento.id, token);
+      }
+      const combined = [...cloudSubs, ...localSubs];
+      return ingestWebSubmissions(combined);
+    } finally {
+      if (!silent) setIsSyncingWebQuotes(false);
+    }
+  };
+
+  // Auto-sync on mount, every 20s (when Cloud Inbox configured), and instantaneously via BroadcastChannel / storage
+  useEffect(() => {
+    if (!activeRequerimiento?.id) return;
+
+    // Initial check (local + cloud)
+    syncWebSubmissionsNow(true).catch(() => {});
+
+    // Listen for instant local preview submissions from another tab
+    let channel: BroadcastChannel | null = null;
+    try {
+      if (typeof BroadcastChannel !== 'undefined') {
+        channel = new BroadcastChannel(WEB_FORM_BROADCAST_CHANNEL);
+        channel.onmessage = ev => {
+          const sub = ev?.data?.submission as WebFormSubmissionPayload | undefined;
+          if (!sub) return;
+          const matchesReq =
+            sub.reqId === activeRequerimiento.id ||
+            (activeRequerimiento.formularioWeb?.token &&
+              sub.token === activeRequerimiento.formularioWeb.token);
+          if (matchesReq) {
+            ingestWebSubmissions([sub]);
+          }
+        };
+      }
+    } catch {
+      // ignore
+    }
+
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === WEB_FORM_LOCAL_INBOX_KEY) {
+        const localSubs = listLocalWebSubmissions(
+          activeRequerimiento.id,
+          activeRequerimiento.formularioWeb?.token
+        );
+        ingestWebSubmissions(localSubs);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+
+    // Periodic cloud sync every 20 seconds when Cloud Inbox is configured
+    const intervalId = window.setInterval(() => {
+      const cfg = getWebFormConfig();
+      if (isCloudInboxConfigured(cfg)) {
+        syncWebSubmissionsNow(true).catch(() => {});
+      }
+    }, 20000);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('storage', onStorage);
+      if (channel) channel.close();
+    };
+  }, [activeRequerimiento?.id, activeRequerimiento?.formularioWeb?.token, capitulos.length]);
 
   const handleUpdatePrecioReferenciaMeta = (
     field: 'contratoReferencia' | 'frenteTrabajoReferencia',
@@ -1955,6 +2113,49 @@ export const CuadroComparativoView: React.FC<Props> = ({
 
           <button
             type="button"
+            onClick={() => setIsFormularioWebModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-black shadow-sm transition-all cursor-pointer active:scale-95 shadow-indigo-900/25"
+            title="Crear/compartir enlace del Formulario Web en línea para que los contratistas coticen y se cargue automáticamente aquí (sin acceso a información interna)"
+          >
+            <Globe className="w-4 h-4 text-amber-300" />
+            🌐 Formulario Web
+            {proponentes.filter(p => p.origenOferta === 'formulario_web').length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black">
+                {proponentes.filter(p => p.origenOferta === 'formulario_web').length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              syncWebSubmissionsNow(false)
+                .then(added => {
+                  if (added === 0) {
+                    setImportNotification({
+                      type: 'success',
+                      message: '🔄 Sincronización web al día. No hay nuevas cotizaciones pendientes.'
+                    });
+                    setTimeout(() => setImportNotification(null), 3500);
+                  }
+                })
+                .catch(err => {
+                  setImportNotification({
+                    type: 'error',
+                    message: `Error sincronizando ofertas web: ${err?.message || 'Error de conexión'}`
+                  });
+                  setTimeout(() => setImportNotification(null), 5000);
+                });
+            }}
+            disabled={isSyncingWebQuotes}
+            className="inline-flex items-center gap-1 px-2.5 py-2.5 bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl text-xs font-black shadow-xs transition-all cursor-pointer active:scale-95"
+            title="Buscar y cargar automáticamente nuevas ofertas enviadas por el Formulario Web"
+          >
+            <RefreshCw className={`w-4 h-4 text-indigo-600 ${isSyncingWebQuotes ? 'animate-spin' : ''}`} />
+          </button>
+
+          <button
+            type="button"
             onClick={handleAddProponente}
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#1a3560] hover:bg-[#0f2340] text-white rounded-xl text-xs font-black shadow-sm transition-all cursor-pointer active:scale-95"
             title="Agregar una nueva columna de proponente"
@@ -3030,6 +3231,15 @@ export const CuadroComparativoView: React.FC<Props> = ({
                             <span className="text-[10px] text-blue-300 font-extrabold uppercase tracking-wide">
                               PROPONENTE #{propIdx + 1}
                             </span>
+                            {prop.origenOferta === 'formulario_web' && (
+                              <span
+                                className="px-1.5 py-0.2 rounded-full bg-indigo-500/80 text-white text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5"
+                                title={prop.webReceiptCode ? `Recibido por Formulario Web · Radicado ${prop.webReceiptCode}` : 'Recibido por Formulario Web'}
+                              >
+                                <Globe className="w-2.5 h-2.5 text-amber-300" />
+                                Web
+                              </span>
+                            )}
                             {isAdj ? (
                               <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-white text-[9px] font-black uppercase tracking-wider flex items-center gap-0.5">
                                 <Award className="w-2.5 h-2.5 text-amber-300" />
@@ -5241,6 +5451,23 @@ export const CuadroComparativoView: React.FC<Props> = ({
           initialFirmas={adjudicacionState?.firmas}
           onSaveFirmas={handleSaveAdjudicacionState}
           sessionFilesMap={sessionFilesMap.current}
+        />
+      )}
+
+      {/* Ventana Emergente de Formulario Web en Línea (Aislado para Contratistas) */}
+      {isFormularioWebModalOpen && activeRequerimiento && (
+        <FormularioWebModal
+          isOpen={isFormularioWebModalOpen}
+          onClose={() => setIsFormularioWebModalOpen(false)}
+          req={activeRequerimiento}
+          obra={obra}
+          budget={budget}
+          onUpdateRequerimiento={onUpdateRequerimiento}
+          onSyncNow={() => syncWebSubmissionsNow(false)}
+          onImportSubmissionDirect={sub => {
+            ingestWebSubmissions([sub]);
+          }}
+          receivedWebCount={proponentes.filter(p => p.origenOferta === 'formulario_web').length}
         />
       )}
 
